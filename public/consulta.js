@@ -56,7 +56,8 @@
     const lines = Object.keys(titles).filter(key => fields[key]).map(key => `${titles[key]}: ${fields[key]}`);
     if (fields.message) lines.push('', fields.message);
     // El corte puede dejar medio emoji y con eso encodeURIComponent lanza un error.
-    const text = lines.join('\n').slice(0, 1500).replace(/[\uD800-\uDFFF]/gu, '');
+    const full = lines.join('\n');
+    const text = full.slice(0, 1500).replace(/[\uD800-\uDFFF]/gu, '') + (full.length > 1500 ? '… (sigue)' : '');
     whatsapp.href = 'https://wa.me/56930153632?text=' + encodeURIComponent(text);
   }
 
@@ -149,6 +150,8 @@
       updateWhatsapp();
       whatsapp.style.visibility = 'visible';
       status.after(whatsapp);
+      // En los blogs el formulario vive en una ventana que se pudo cerrar mientras enviaba.
+      form.dispatchEvent(new Event('consulta-fallida'));
       whatsapp.scrollIntoView({ block: 'nearest' });
       return;
     }

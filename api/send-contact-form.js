@@ -75,10 +75,13 @@ export default async function handler(request, response) {
     });
     // El servicio puede rechazar el envío sin lanzar una excepción.
     if (error || typeof data?.id !== 'string' || !data.id.trim()) {
+      // El mensaje del proveedor puede traer correos, por eso solo se anota el tipo de falla.
+      console.error('send-contact-form rejected:', error?.name || 'no_id');
       return response.status(502).json({ ok: false });
     }
     return response.status(200).json({ ok: true, message: 'Consulta enviada.' });
-  } catch {
+  } catch (error) {
+    console.error('send-contact-form failed:', error?.name || 'unknown');
     return response.status(502).json({ ok: false });
   }
 }

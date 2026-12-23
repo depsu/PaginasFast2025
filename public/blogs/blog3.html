@@ -609,20 +609,25 @@
             const closeBtn = document.getElementById('close-modal-btn');
             const modalContent = contactModal?.querySelector('div');
 
+            let closing;
             const openModal = () => {
+                clearTimeout(closing);
                 contactModal.classList.remove('hidden');
                 setTimeout(() => { contactModal.classList.add('opacity-100'); modalContent.classList.add('scale-100'); }, 10);
             };
             const closeModal = () => {
                 contactModal.classList.remove('opacity-100');
                 modalContent.classList.remove('scale-100');
-                setTimeout(() => contactModal.classList.add('hidden'), 300);
+                closing = setTimeout(() => contactModal.classList.add('hidden'), 300);
             };
 
             openButtons.forEach(btn => btn.addEventListener('click', (e) => { e.preventDefault(); openModal(); }));
             if (closeBtn) closeBtn.addEventListener('click', closeModal);
             // Mientras la consulta se envía, un toque en el fondo no cierra. La X y Escape sí.
             contactModal?.addEventListener('click', (e) => { if (e.target === contactModal && !contactModal.querySelector('form[aria-busy="true"]')) closeModal(); });
+
+            // Si la persona la cerró mientras enviaba y no resultó, vuelve a abrirse para que vea el aviso.
+            contactModal?.querySelector('form')?.addEventListener('consulta-fallida', openModal);
 
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && contactModal && !contactModal.classList.contains('hidden')) closeModal(); });
         });
