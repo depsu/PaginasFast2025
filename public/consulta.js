@@ -92,8 +92,19 @@
     }
     if (whatsapp.isConnected) updateWhatsapp();
   });
-  // El autocompletado del navegador no siempre avisa sus cambios, por eso también se arma al tocarlo.
-  whatsapp.addEventListener('click', updateWhatsapp);
+
+  // Si el resultado llega entre los dos toques de alguien apurado, el segundo cae en lo que recién apareció y no cuenta.
+  let settledAt = -Infinity;
+  const isSecondTap = event => event.timeStamp - settledAt < 500;
+  whatsapp.addEventListener('click', event => {
+    if (isSecondTap(event)) event.preventDefault();
+    // El autocompletado del navegador no siempre avisa sus cambios, por eso también se arma al tocarlo.
+    else updateWhatsapp();
+  });
+  submit.addEventListener('click', event => {
+    // Ya no queda nada que enviar. El navegador saltaría al primer campo vacío y dejaría el aviso fuera de la pantalla.
+    if (status.textContent === thanks && isSecondTap(event)) event.preventDefault();
+  });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -129,6 +140,7 @@
     } finally {
       clearTimeout(timer);
       setBusy(false);
+      settledAt = performance.now();
     }
 
     if (!accepted) {
