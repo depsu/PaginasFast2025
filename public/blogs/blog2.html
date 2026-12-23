@@ -549,6 +549,7 @@
                 setTimeout(() => { contactModal.classList.add('opacity-100'); modalContent.classList.add('scale-100'); }, 10);
             };
             const closeModal = () => {
+                clearTimeout(closing);
                 contactModal.classList.remove('opacity-100');
                 modalContent.classList.remove('scale-100');
                 closing = setTimeout(() => contactModal.classList.add('hidden'), 300);

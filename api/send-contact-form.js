@@ -60,6 +60,7 @@ export default async function handler(request, response) {
 
   const recipientList = (process.env.OWNER_EMAILS || '').split(',').map(item => item.trim()).filter(Boolean);
   if (!process.env.RESEND_API_KEY?.trim() || !recipientList.length) {
+    console.error('send-contact-form not configured');
     return response.status(503).json({ ok: false });
   }
 
