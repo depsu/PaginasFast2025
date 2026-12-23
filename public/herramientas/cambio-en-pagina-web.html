@@ -6,10 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!--
-    NOTA PARA EL DESARROLLADOR:
-    - Cambia el atributo "action" del formulario por la URL de tu servicio (Formspark, Formspree, etc.).
-    - El formulario usa enctype="multipart/form-data" para poder recibir imágenes (fotos y pantallazos).
+    Cómo funciona. Este formulario no usa servidor. El botón final arma un mensaje con todo lo
+    escrito y abre WhatsApp. Las fotos se mandan en ese mismo chat.
   -->
+
+  <!-- Sin JavaScript el formulario no puede armar el mensaje. Se esconde y se ofrece el WhatsApp. -->
+  <noscript><style>#form-cambios { display: none; }</style></noscript>
 
   <style>
     :root {
@@ -244,32 +246,25 @@
       margin-top: 10px;
     }
 
-    /* Botón para subir archivos (global) */
-
-    .boton-archivo {
+    /* Botón blanco (quitar un cambio y WhatsApp sin JavaScript) */
+    .boton-secundario {
       display: inline-block;
-      padding: 10px 16px;
+      margin-top: 10px;
+      padding: 12px 16px;
       border-radius: 8px;
       background: #ffffff;
       border: 1px solid var(--color-principal);
       color: var(--color-principal);
-      font-size: 17px;
+      font-size: 16px;
+      text-decoration: none;
       cursor: pointer;
-      margin-top: 8px;
-      margin-bottom: 6px;
-      text-align: center;
-      width: 100%;
     }
 
-    .boton-archivo:hover {
-      background: #f0f3ff;
-    }
-
-    .texto-archivo {
-      display: block;
-      font-size: 15px;
-      color: var(--color-suave);
-      margin-top: 4px;
+    /* Aviso cuando todavía no hay ningún cambio escrito */
+    .aviso-sin-cambios {
+      margin-bottom: 8px;
+      color: #b3261e;
+      font-weight: 600;
     }
 
     .radios {
@@ -308,22 +303,33 @@
         No necesita saber de computación. Si algo no lo entiende, puede dejarlo en blanco.
       </p>
       <p class="nota">
-        Le recomendamos completar este formulario con calma. Cuando termine, presione
-        el botón de enviar y yo recibiré todo junto.
+        Le recomendamos completar este formulario con calma. Cuando termine, toque el botón
+        final y se abrirá WhatsApp con todo escrito. Ahí solo falta que toque enviar.
       </p>
       <ul class="lista-simple">
         <li>Primero escriba sus datos.</li>
         <li>Luego use los botones para agregar cambios de texto, fotos u otros.</li>
-        <li>Al final puede subir fotos o pantallazos y enviar el formulario.</li>
+        <li>Al final toque el botón y mande sus fotos o pantallazos por ese mismo chat de WhatsApp.</li>
       </ul>
     </div>
 
     <!-- FORMULARIO PRINCIPAL -->
+    <noscript>
+      <div class="tarjeta">
+        <p>
+          Su navegador no puede usar este formulario. Escríbame por WhatsApp y cuénteme qué
+          quiere cambiar. Ahí mismo puede mandar las fotos.
+        </p>
+        <a
+          class="boton-secundario"
+          href="https://wa.me/56930153632?text=Hola%2C%20quiero%20pedir%20cambios%20en%20mi%20p%C3%A1gina%20web."
+        >Escribir por WhatsApp</a>
+      </div>
+    </noscript>
+
     <form
+      id="form-cambios"
       class="tarjeta"
-      method="POST"
-      enctype="multipart/form-data"
-      action="ACTION_DE_TU_SERVICIO_DE_FORMULARIOS"
       aria-label="Formulario de solicitud de cambios en su página web"
     >
       <!-- SECCIÓN 1: DATOS -->
@@ -357,12 +363,15 @@
       </div>
 
       <!-- SECCIÓN 2: BOTONES PARA AGREGAR CAMBIOS -->
-      <div class="seccion">
+      <div class="seccion" id="seccion-acciones">
         <div class="seccion-titulo">¿Qué quiere hacer ahora?</div>
         <p class="nota">
           Elija una opción, complete el recuadro y toque “Guardar este cambio”.
           Puede repetir las veces que necesite.
         </p>
+
+        <!-- Aquí se avisa si toca el botón final sin haber escrito ningún cambio -->
+        <div id="aviso-sin-cambios" class="aviso-sin-cambios" role="alert"></div>
 
         <div class="acciones-botones">
           <button type="button" class="accion-boton" data-tipo="texto">
@@ -435,8 +444,8 @@
       <div id="plantilla-foto" class="caja-accion" style="display:none;">
         <div class="caja-accion-titulo">Cambio de foto / imagen</div>
         <p class="nota">
-          Más abajo podrá subir las fotos y pantallazos. Aquí solo explique qué
-          parte de la página quiere cambiar.
+          Las fotos y pantallazos me los manda después por WhatsApp. Aquí solo explique
+          qué parte de la página quiere cambiar.
         </p>
 
         <div class="grupo">
@@ -502,7 +511,7 @@
         <div id="cambios-lista" class="cambios-lista">
           <p class="nota">Todavía no ha agregado cambios.</p>
         </div>
-        <!-- Resumen completo que se enviará junto con el formulario -->
+        <!-- Resumen completo que va en el mensaje de WhatsApp -->
         <textarea id="resumen_cambios" name="resumen_cambios" style="display:none;"></textarea>
       </div>
 
@@ -510,8 +519,8 @@
       <div class="seccion">
         <div class="seccion-titulo">Fotos y pantallazos</div>
         <p>
-          Aquí puede subir todas las fotos y pantallazos que se relacionen con los cambios
-          que explicó arriba.
+          Las fotos y pantallazos se mandan por el mismo chat de WhatsApp que se abre al final.
+          No tiene que subir nada en esta página.
         </p>
         <p class="ejemplo">
           Ejemplos:
@@ -520,25 +529,8 @@
         </p>
         <p class="nota">
           Si no sabe hacer “captura de pantalla”, puede sacar una foto a la pantalla con el celular
-          y subirla aquí.
+          y mandarla por ese chat.
         </p>
-
-        <div class="grupo">
-          <input
-            type="file"
-            id="archivos"
-            name="archivos[]"
-            accept="image/*"
-            multiple
-            style="display:none"
-          >
-          <label for="archivos" class="boton-archivo">
-            Tocar aquí para subir fotos o pantallazos
-          </label>
-          <span id="archivos-texto" class="texto-archivo">
-            No ha subido ninguna imagen todavía.
-          </span>
-        </div>
       </div>
 
       <!-- SECCIÓN 5: URGENCIA -->
@@ -584,11 +576,32 @@
 
       <!-- BOTÓN ENVIAR -->
       <div class="seccion">
-        <button type="submit">Enviar mis cambios</button>
+        <button type="submit">Enviar mis cambios por WhatsApp</button>
         <p class="pie">
-          Al presionar el botón, sus respuestas y archivos me llegarán y yo le confirmaré
-          por WhatsApp o por correo.
+          Al tocar el botón se abre WhatsApp con todo lo que escribió. Revíselo, toque enviar
+          y después mande sus fotos en ese mismo chat. Yo le confirmaré por WhatsApp o por correo.
         </p>
+
+        <!-- Solo aparece cuando el mensaje es muy largo para WhatsApp -->
+        <div id="mensaje-largo" class="caja-accion" tabindex="-1" hidden>
+          <div class="caja-accion-titulo">Su mensaje es largo y no cabe entero en WhatsApp</div>
+          <p>No se pierde nada. Solo siga estos tres pasos.</p>
+
+          <p><strong>Paso 1.</strong> Copie el mensaje completo.</p>
+          <button type="button" id="copiar-mensaje" class="boton-guardar">Copiar el mensaje</button>
+          <p id="estado-copia" class="nota" role="status"></p>
+
+          <p><strong>Paso 2.</strong> Abra WhatsApp y toque enviar. Ahí va la primera parte.</p>
+          <button type="button" id="abrir-whatsapp" class="boton-guardar">Abrir WhatsApp</button>
+
+          <p><strong>Paso 3.</strong> En ese mismo chat pegue el mensaje completo y toque enviar otra vez.</p>
+          <p class="nota">En el celular, mantenga el dedo donde se escribe y elija Pegar.</p>
+
+          <div class="grupo">
+            <label for="texto-completo">Este es su mensaje completo</label>
+            <textarea id="texto-completo" rows="10" readonly></textarea>
+          </div>
+        </div>
       </div>
     </form>
   </div>
@@ -600,21 +613,56 @@
       var botones = document.querySelectorAll('.accion-boton');
       var listaCambios = document.getElementById('cambios-lista');
       var resumenHidden = document.getElementById('resumen_cambios');
-      var inputArchivos = document.getElementById('archivos');
-      var textoArchivos = document.getElementById('archivos-texto');
+      var form = document.getElementById('form-cambios');
+      var noChangesNotice = document.getElementById('aviso-sin-cambios');
+      var longPanel = document.getElementById('mensaje-largo');
+      var fullText = document.getElementById('texto-completo');
+      var copyStatus = document.getElementById('estado-copia');
       var cambios = [];
+      var openType = ''; // recuadro que está abierto (texto, foto u otro)
+
+      var WHATSAPP_URL = 'https://wa.me/56930153632?text=';
+      var MAX_LETTERS = 1800; // un mensaje más largo puede no abrir en WhatsApp
+      var LONG_NOTE = '(Mi mensaje es largo y no cabe entero. Pego el texto completo en este mismo chat.)';
+      var STORAGE_KEY = 'cambios-en-pagina-web';
+      var FIELD_IDS = ['nombre', 'negocio', 'telefono', 'correo', 'comentarios_finales'];
+
+      // Campos de cada recuadro y cómo se nombran en el resumen
+      var CHANGE_TYPES = {
+        texto: {
+          label: 'Cambio de texto',
+          fields: [
+            ['texto_ubicacion', 'Dónde: '],
+            ['texto_actual', 'Texto actual (aprox.): '],
+            ['texto_nuevo', 'Texto nuevo: ']
+          ]
+        },
+        foto: {
+          label: 'Cambio de foto / imagen',
+          fields: [
+            ['foto_ubicacion', 'Foto o parte de la página: '],
+            ['foto_accion', 'Acción que desea: ']
+          ]
+        },
+        otro: {
+          label: 'Otro tipo de cambio',
+          fields: [['otro_detalle', '']]
+        }
+      };
 
       // Manejo de botones de acción (texto / foto / otro)
       botones.forEach(function(boton) {
         boton.addEventListener('click', function() {
           var tipo = boton.getAttribute('data-tipo');
-          botones.forEach(function(b) { b.classList.remove('activo'); });
-          boton.classList.add('activo');
+          hideNotices();
+          if (tipo === openType) return; // ya está abierto, no se borra lo que lleva escrito
+          var saved = savePendingChange(); // lo escrito en el recuadro anterior no se pierde
           if (mensaje) {
-            mensaje.textContent = '';
+            mensaje.textContent = saved ? 'Guardé lo que había escrito. Está más abajo, en los recuadros verdes.' : '';
             mensaje.style.color = '#2d7a36';
           }
           mostrarAccion(tipo);
+          saveState();
         });
       });
 
@@ -625,7 +673,13 @@
         var clon = plantilla.cloneNode(true);
         clon.style.display = 'block';
         clon.removeAttribute('id');
+        // Al volver atrás el navegador puede dejar texto viejo en la plantilla
+        clon.querySelectorAll('textarea').forEach(function(input) { input.value = ''; });
         zona.appendChild(clon);
+        openType = tipo;
+        botones.forEach(function(b) {
+          b.classList.toggle('activo', b.getAttribute('data-tipo') === tipo);
+        });
 
         var botonGuardar = clon.querySelector('.boton-guardar');
         if (botonGuardar) {
@@ -641,8 +695,16 @@
         if (!descripcion || !descripcion.trim()) return;
 
         cambios.push({ tipo: tipoEtiqueta, descripcion: descripcion });
+        renderCambios();
 
-        // Actualizar resumen oculto para enviar en el formulario
+        if (mensaje) {
+          mensaje.textContent = 'Cambio guardado. Puede agregar otro cambio o bajar y enviar el formulario cuando termine.';
+          mensaje.style.color = '#2d7a36';
+        }
+      }
+
+      function renderCambios() {
+        // Actualizar resumen que va en el mensaje
         if (resumenHidden) {
           var texto = cambios.map(function(c, idx) {
             return 'Cambio ' + (idx + 1) + ' (' + c.tipo + '):\n' + c.descripcion;
@@ -652,8 +714,8 @@
 
         // Actualizar lista visible de cambios (recuadros verdes)
         if (listaCambios) {
-          listaCambios.innerHTML = '';
-          cambios.forEach(function(c) {
+          listaCambios.innerHTML = cambios.length ? '' : '<p class="nota">Todavía no ha agregado cambios.</p>';
+          cambios.forEach(function(c, idx) {
             var div = document.createElement('div');
             div.className = 'cambio-resumen';
 
@@ -665,21 +727,51 @@
             descDiv.className = 'cambio-detalle';
             descDiv.textContent = c.descripcion;
 
+            // La lista ya no se borra al recargar, así que cada cambio se puede quitar
+            var removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'boton-secundario';
+            removeButton.textContent = 'Quitar este cambio';
+            removeButton.addEventListener('click', function() {
+              if (!window.confirm('¿Quiere quitar este cambio?')) return;
+              cambios.splice(idx, 1);
+              if (mensaje) mensaje.textContent = '';
+              hideNotices();
+              renderCambios();
+              saveState();
+            });
+
             div.appendChild(tipoDiv);
             div.appendChild(descDiv);
+            div.appendChild(removeButton);
             listaCambios.appendChild(div);
           });
         }
+      }
 
-        if (mensaje) {
-          mensaje.textContent = 'Cambio guardado. Puede agregar otro cambio o bajar y enviar el formulario cuando termine.';
-          mensaje.style.color = '#2d7a36';
-        }
+      // Lo que hay escrito en el recuadro abierto, aunque esté a medias
+      function describeDraft() {
+        if (!openType) return '';
+        return CHANGE_TYPES[openType].fields.map(function(field) {
+          var input = zona.querySelector('textarea[name="' + field[0] + '"]');
+          var value = input ? input.value.trim() : '';
+          return value ? field[1] + value : '';
+        }).filter(Boolean).join('\n');
+      }
+
+      // Pasa lo escrito a la lista y deja el recuadro en blanco. Devuelve si había algo
+      function savePendingChange() {
+        var descripcion = describeDraft();
+        if (!descripcion) return false;
+        agregarCambio(CHANGE_TYPES[openType].label, descripcion);
+        zona.querySelectorAll('textarea').forEach(function(input) { input.value = ''; });
+        hideNotices();
+        saveState();
+        return true;
       }
 
       function guardarCambioTexto(contenedor) {
         var donde = contenedor.querySelector('textarea[name="texto_ubicacion"]');
-        var actual = contenedor.querySelector('textarea[name="texto_actual"]');
         var nuevo = contenedor.querySelector('textarea[name="texto_nuevo"]');
 
         var vDonde = (donde && donde.value || '').trim();
@@ -697,17 +789,7 @@
           return;
         }
 
-        var resumen = 'Dónde: ' + vDonde + '\n';
-        if (actual && actual.value.trim()) {
-          resumen += 'Texto actual (aprox.): ' + actual.value.trim() + '\n';
-        }
-        resumen += 'Texto nuevo: ' + vNuevo;
-
-        agregarCambio('Cambio de texto', resumen);
-
-        if (donde) donde.value = '';
-        if (actual) actual.value = '';
-        if (nuevo) nuevo.value = '';
+        savePendingChange();
       }
 
       function guardarCambioFoto(contenedor) {
@@ -729,15 +811,7 @@
           return;
         }
 
-        var resumen =
-          'Foto o parte de la página: ' + vDonde +
-          '\nAcción que desea: ' + vQue +
-          '\n(Recuerde que las fotos y pantallazos deben subirse en la sección de abajo.)';
-
-        agregarCambio('Cambio de foto / imagen', resumen);
-
-        if (donde) donde.value = '';
-        if (que) que.value = '';
+        savePendingChange();
       }
 
       function guardarCambioOtro(contenedor) {
@@ -752,23 +826,171 @@
           return;
         }
 
-        agregarCambio('Otro tipo de cambio', vDesc);
-
-        if (desc) desc.value = '';
+        savePendingChange();
       }
 
-      // Texto para el input de archivos
-      if (inputArchivos && textoArchivos) {
-        inputArchivos.addEventListener('change', function() {
-          if (!inputArchivos.files || inputArchivos.files.length === 0) {
-            textoArchivos.textContent = 'No ha subido ninguna imagen todavía.';
-          } else if (inputArchivos.files.length === 1) {
-            textoArchivos.textContent = 'Ha subido 1 imagen.';
-          } else {
-            textoArchivos.textContent = 'Ha subido ' + inputArchivos.files.length + ' imágenes.';
-          }
+      function hideNotices() {
+        noChangesNotice.textContent = '';
+        longPanel.hidden = true;
+      }
+
+      function showNoChanges() {
+        noChangesNotice.textContent = 'Falta escribir al menos un cambio. Toque uno de estos botones y cuénteme qué quiere cambiar.';
+        botones[0].focus({ preventScroll: true });
+        document.getElementById('seccion-acciones').scrollIntoView();
+      }
+
+      function getValue(id) {
+        return document.getElementById(id).value.trim();
+      }
+
+      function buildMessage() {
+        var datos = [
+          ['Nombre: ', getValue('nombre')],
+          ['Negocio: ', getValue('negocio')],
+          ['Teléfono: ', getValue('telefono')],
+          ['Correo: ', getValue('correo')]
+        ].filter(function(item) { return item[1]; }).map(function(item) { return item[0] + item[1]; });
+        var urgency = form.querySelector('input[name="urgencia"]:checked');
+        var comments = getValue('comentarios_finales');
+
+        var text = [
+          'Hola, quiero pedir cambios en mi página web.',
+          datos.join('\n'),
+          resumenHidden.value,
+          urgency ? 'Urgencia: ' + urgency.parentNode.textContent.trim() : '',
+          comments ? 'Comentarios: ' + comments : '',
+          'Si tengo fotos o pantallazos, los mando por este mismo chat.'
+        ].filter(Boolean).join('\n\n');
+
+        // Medio emoji suelto haría fallar encodeURIComponent
+        return text.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, function(match) {
+          return match.length === 2 ? match : '';
         });
       }
+
+      // Deja lo que cabe y avisa que el texto completo va pegado en el mismo chat
+      function shortenMessage(text) {
+        var room = MAX_LETTERS - LONG_NOTE.length - 2;
+        var part = text.slice(0, room).replace(/[\uD800-\uDBFF]$/, '');
+        var cut = Math.max(part.lastIndexOf(' '), part.lastIndexOf('\n'));
+        if (cut > room - 100) part = part.slice(0, cut); // no corta una palabra por la mitad
+        return part.trim() + '\n\n' + LONG_NOTE;
+      }
+
+      // En la misma pestaña, que es lo más seguro en iPhone
+      function openWhatsApp(text) {
+        saveState();
+        window.location.href = WHATSAPP_URL + encodeURIComponent(text);
+      }
+
+      function showLongMessage(text) {
+        fullText.value = text;
+        copyStatus.textContent = '';
+        longPanel.hidden = false;
+        saveState();
+      }
+
+      function copyFullText() {
+        fullText.focus({ preventScroll: true });
+        fullText.select();
+        fullText.setSelectionRange(0, fullText.value.length); // iPhone
+        try {
+          return document.execCommand('copy');
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function showCopyStatus(copied) {
+        copyStatus.textContent = copied
+          ? 'Listo, quedó copiado. Ahora siga con el paso 2.'
+          : 'No se pudo copiar solo. Mantenga el dedo sobre el texto de más abajo, elija Seleccionar todo y después Copiar.';
+      }
+
+      document.getElementById('copiar-mensaje').addEventListener('click', function() {
+        if (copyFullText()) {
+          showCopyStatus(true);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullText.value).then(
+            function() { showCopyStatus(true); },
+            function() { showCopyStatus(false); }
+          );
+        } else {
+          showCopyStatus(false);
+        }
+      });
+
+      document.getElementById('abrir-whatsapp').addEventListener('click', function() {
+        copyFullText(); // por si se saltó el paso 1
+        openWhatsApp(shortenMessage(fullText.value));
+      });
+
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        hideNotices();
+        savePendingChange(); // lo que quedó escrito sin guardar también va
+        if (!cambios.length) {
+          showNoChanges();
+          return;
+        }
+        var text = buildMessage();
+        if (text.length <= MAX_LETTERS) {
+          openWhatsApp(text);
+          return;
+        }
+        showLongMessage(text);
+        longPanel.focus({ preventScroll: true });
+        longPanel.scrollIntoView();
+      });
+
+      // Lo escrito se guarda en esta pestaña, por si vuelve atrás desde WhatsApp
+      function saveState() {
+        var state = { fields: {}, draft: {}, openType: openType, cambios: cambios, longOpen: !longPanel.hidden };
+        FIELD_IDS.forEach(function(id) { state.fields[id] = document.getElementById(id).value; });
+        zona.querySelectorAll('textarea').forEach(function(input) { state.draft[input.name] = input.value; });
+        var urgency = form.querySelector('input[name="urgencia"]:checked');
+        state.urgency = urgency ? urgency.value : '';
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          // Sin espacio o bloqueado por el navegador. El formulario funciona igual
+        }
+      }
+
+      function restoreState() {
+        var longOpen = false;
+        try {
+          var state = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+          if (state) {
+            FIELD_IDS.forEach(function(id) { document.getElementById(id).value = state.fields[id] || ''; });
+            form.querySelectorAll('input[name="urgencia"]').forEach(function(radio) {
+              if (radio.value === state.urgency) radio.checked = true;
+            });
+            cambios = state.cambios || [];
+            if (state.openType) mostrarAccion(state.openType);
+            zona.querySelectorAll('textarea').forEach(function(input) { input.value = state.draft[input.name] || ''; });
+            longOpen = state.longOpen;
+          }
+        } catch (error) {
+          // Sin almacenamiento o con datos dañados se parte de cero
+        }
+        renderCambios();
+        if (longOpen) showLongMessage(buildMessage());
+      }
+
+      // Los avisos se esconden solo si de verdad cambió algo. En iPhone el "change" de un
+      // campo de texto puede llegar justo después de mostrarlos.
+      form.addEventListener('input', function() {
+        hideNotices();
+        saveState();
+      });
+      form.addEventListener('change', function(event) {
+        if (event.target.type === 'radio') hideNotices();
+        saveState();
+      });
+
+      restoreState();
     });
   </script>
 <style>

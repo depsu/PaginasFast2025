@@ -154,16 +154,26 @@
     }
 
     function esDominioConFormatoValido(dominio) {
-      // Validación básica para dominios ASCII (ej: algo.tld)
-      const regex = /^(?!-)[a-z0-9-]{1,63}(?<!-)\.[a-z]{2,}$/;
+      // Validación básica para dominios ASCII (ej: algo.tld).
+      // Sin "(?<!-)", porque los iPhone con iOS anterior a 16.4 no lo entienden y se cae todo el script.
+      const regex = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,}$/;
       return regex.test(dominio);
     }
 
+    // Tiempo máximo de espera por consulta, para que la página no quede pegada en "Comprobando"
+    const DNS_TIMEOUT_MS = 8000;
+
     async function consultaDNS(dominio, tipo) {
       const url = `https://dns.google/resolve?name=${encodeURIComponent(dominio)}&type=${encodeURIComponent(tipo)}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Error en la API DNS');
-      return response.json();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), DNS_TIMEOUT_MS);
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error('Error en la API DNS');
+        return await response.json();
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function validarDisponibilidad(dominio) {
@@ -171,37 +181,33 @@
       const tipos = ['A', 'AAAA', 'NS'];
       const resultados = await Promise.allSettled(tipos.map(t => consultaDNS(dominio, t)));
 
-      // Si cualquiera devuelve Answer con registros, asumimos que el dominio tiene DNS configurado
-      for (const r of resultados) {
-        if (r.status === 'fulfilled') {
-          const data = r.value;
-          if (data.Status === 0 && Array.isArray(data.Answer) && data.Answer.length > 0) {
-            return { estado: 'no-disponible', detalle: `❌ El dominio ${dominio} NO está disponible (ya tiene registros DNS).` };
-          }
-        }
+      // Solo cuentan las respuestas que llegaron. Una consulta caída no dice nada del dominio.
+      const answers = resultados.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+
+      // Status 0 significa que el dominio existe, aunque venga sin registros
+      const existing = answers.filter(a => a.Status === 0);
+      if (existing.some(a => Array.isArray(a.Answer) && a.Answer.length > 0)) {
+        return { estado: 'no-disponible', detalle: `❌ El dominio ${dominio} NO está disponible (ya tiene registros DNS).` };
+      }
+      if (existing.length > 0) {
+        return { estado: 'no-disponible', detalle: `❌ El dominio ${dominio} NO está disponible (ya existe, aunque no tenga una página).` };
       }
 
-      // Si todos fallan con NXDOMAIN o sin Answer, probablemente no existe aún
-      let todosSinRegistros = true;
-      for (const r of resultados) {
-        if (r.status === 'fulfilled') {
-          const data = r.value;
-          if (data.Status === 0 && Array.isArray(data.Answer) && data.Answer.length > 0) {
-            todosSinRegistros = false;
-            break;
-          }
-        }
-      }
-
-      if (todosSinRegistros) {
+      // Status 3 significa que no existe. Es la única respuesta que permite decir que podría estar libre.
+      if (answers.some(a => a.Status === 3)) {
         return { estado: 'posible', detalle: `✅ El dominio ${dominio} podría estar disponible (no se encontraron registros DNS).` };
       }
 
-      return { estado: 'desconocido', detalle: `⚠️ No se pudo determinar con certeza. Intenta con otro TLD o verifica en tu registrador.` };
+      // Nadie contestó o la respuesta no fue clara (por ejemplo Status 2, una falla del servidor)
+      return { estado: 'desconocido', detalle: `⚠️ No se pudo revisar ${dominio}, así que no sabemos si está disponible. Inténtalo de nuevo en un rato.` };
     }
+
+    // Número de la última revisión. Si la respuesta de una anterior llega tarde, no pisa la nueva.
+    let lastCheckId = 0;
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const checkId = ++lastCheckId;
 
       const domain = normalizarEntrada(input.value);
 
@@ -222,6 +228,7 @@
 
       try {
         const { estado, detalle } = await validarDisponibilidad(domain);
+        if (checkId !== lastCheckId) return;
         if (estado === 'no-disponible') {
           result.className = 'status error';
         } else if (estado === 'posible') {
@@ -232,6 +239,7 @@
         result.textContent = detalle;
       } catch (error) {
         console.error(error);
+        if (checkId !== lastCheckId) return;
         result.className = 'status error';
         result.textContent =
           "No se pudo validar el dominio. Inténtalo de nuevo más tarde.";

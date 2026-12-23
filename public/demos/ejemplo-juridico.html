@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>[Nombre de la Firma] - Abogados Expertos</title>
     <meta name="robots" content="noindex,nofollow">
+    <meta name="format-detection" content="telephone=no, email=no, address=no">
     <meta name="description" content="Firma de abogados líder en [Tu Ciudad/País], especializada en derecho corporativo, familiar y penal. Ofrecemos soluciones legales estratégicas y personalizadas.">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -319,6 +320,17 @@ a:hover { color: var(--accent-color); }
 }
 .contact-form button { width: 100%; }
 
+/* Aviso que aparece al enviar. Este sitio es una muestra y el formulario no manda nada */
+.sample-notice {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 5px;
+    background: #fff;
+}
+.sample-notice p { color: var(--primary-color); }
+.sample-notice p + p { margin-top: 8px; }
+.sample-notice a { color: var(--secondary-color); text-decoration: underline; }
+
 /* --- Footer --- */
 .main-footer {
     background-color: var(--dark-gray-color);
@@ -624,27 +636,34 @@ a:hover { color: var(--accent-color); }
                     <h3>Información de Contacto</h3>
                     <p>Nuestras oficinas están abiertas para atenderle. Agende una cita para garantizar la máxima confidencialidad y atención.</p>
                     <ul>
-                        <li><strong>Dirección:</strong> Av. del Libertador 1234, Piso 10, Santiago, Chile</li>
-                        <li><strong>Teléfono:</strong> +56930153632</li>
-                        <li><strong>Email:</strong> <a href="mailto:consultas@firma.com">consultas@firma.com</a></li>
+                        <li><strong>Dirección:</strong> Av. del Libertador 1234, Piso 10, Santiago, Chile (de ejemplo)</li>
+                        <li><strong>Teléfono:</strong> +56 9 0000 0000 (de ejemplo)</li>
+                        <li><strong>Email:</strong> consultas@firma.com (de ejemplo)</li>
                         <li><strong>Horario:</strong> Lunes a Viernes de 9:00 a 18:00 hs.</li>
                     </ul>
                 </div>
                 <div class="contact-form-container">
                     <h3>Envíenos un Mensaje</h3>
-                    <form class="contact-form">
-                        <input type="text" name="name" placeholder="Nombre Completo" required>
-                        <input type="email" name="email" placeholder="Correo Electrónico" required>
-                        <select name="service">
+                    <!-- Es una muestra. Los campos van sin "name" para que ningún dato viaje, ni siquiera sin JavaScript -->
+                    <form class="contact-form" id="sample-form">
+                        <input type="text" placeholder="Nombre Completo" required>
+                        <input type="email" placeholder="Correo Electrónico" required>
+                        <select>
                             <option value="">Seleccione un área de interés...</option>
                             <option value="corporativo">Derecho Corporativo</option>
                             <option value="litigios">Litigios</option>
                             <option value="familia">Derecho de Familia</option>
                             <option value="otro">Otra Consulta</option>
                         </select>
-                        <textarea name="message" rows="5" placeholder="Describa brevemente su situación" required></textarea>
+                        <textarea rows="5" placeholder="Describa brevemente su situación" required></textarea>
                         <button type="submit" class="btn btn-primary">Enviar Consulta</button>
                     </form>
+                    <div role="status">
+                        <div class="sample-notice" id="sample-notice" hidden>
+                            <p><strong>Este sitio es un ejemplo.</strong> No se envió ningún dato y nadie recibió su mensaje.</p>
+                            <p>Si quiere un sitio así para su negocio, <a href="/contacto">pídalo aquí</a>.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -667,8 +686,8 @@ a:hover { color: var(--accent-color); }
             </div>
             <div class="footer-contact">
                  <h5>Contacto Directo</h5>
-                 <p>+56930153632</p>
-                 <p>consultas@firma.com</p>
+                 <p>+56 9 0000 0000 (de ejemplo)</p>
+                 <p>consultas@firma.com (de ejemplo)</p>
             </div>
         </div>
         <div class="container footer-bottom">
@@ -684,6 +703,16 @@ a:hover { color: var(--accent-color); }
         menuToggle.addEventListener('click', () => {
             menuToggle.classList.toggle('is-active');
             mainNav.classList.toggle('is-active');
+        });
+
+        // Este sitio es una muestra. Al enviar no viaja nada y se avisa en la misma página
+        const sampleForm = document.getElementById('sample-form');
+        const sampleNotice = document.getElementById('sample-notice');
+
+        sampleForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            sampleNotice.hidden = false;
+            sampleNotice.scrollIntoView({ block: 'nearest' });
         });
     </script>
 

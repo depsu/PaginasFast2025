@@ -288,7 +288,7 @@
           <div class="mt-7 flex flex-wrap items-center gap-3">
             <a href="#form-resena"
               class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm sm:text-base font-semibold text-white shadow-soft hover:bg-primary-dark">
-              Dejar mi reseña
+              Cómo dejar una reseña
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24"
                 stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
@@ -807,150 +807,10 @@
 
     <!-- FORMULARIO DE RESEÑA -->
     <section id="form-resena" class="border-t border-slate-800/80 bg-slate-950/98">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
-        <div class="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-50">
-              ¿Ya trabajaste con PaginasFast? Nos sirve mucho tu reseña.
-            </h2>
-            <p class="mt-3 text-sm sm:text-base text-slate-300 max-w-xl">
-              Si ya hicimos un proyecto juntos (sitio web, tienda online, campañas, redes, SEO, chatbot, etc.),
-              puedes dejar acá tu opinión. Nos ayuda a mejorar y también le sirve a otras personas que están evaluando
-              trabajar con nosotros.
-            </p>
-            <ul class="mt-4 space-y-2 text-sm text-slate-300">
-              <li>• Toma 1–3 minutos.</li>
-              <li>• Puedes decir lo bueno y lo que se podría mejorar.</li>
-              <li>• Con tu permiso, podríamos mostrar tu reseña en esta página.</li>
-            </ul>
-          </div>
-
-          <!-- Formulario -->
-          <div class="rounded-3xl border border-slate-800 bg-slate-950/95 p-5 sm:p-6 shadow-soft">
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Formulario de reseña
-            </p>
-            <p class="mt-2 text-sm text-slate-200">
-              Completa los campos y te contactaremos si necesitamos aclarar algo antes de publicar.
-            </p>
-
-            <form id="review-form" class="mt-4 space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="review-name" class="block text-xs font-medium text-slate-300 mb-1">
-                    Nombre y apellido
-                  </label>
-                  <input id="review-name" name="name" type="text" required
-                    class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                    placeholder="Ej: María Pérez">
-                </div>
-                <div>
-                  <label for="review-business" class="block text-xs font-medium text-slate-300 mb-1">
-                    Nombre del negocio / proyecto
-                  </label>
-                  <input id="review-business" name="business" type="text" required
-                    class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                    placeholder="Ej: Innovabogados, Cabañas Santa Regina">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="review-service" class="block text-xs font-medium text-slate-300 mb-1">
-                    Tipo de servicio
-                  </label>
-                  <select id="review-service" name="service"
-                    class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                    <option value="">Seleccionar…</option>
-                    <option value="web">Sitio web</option>
-                    <option value="tienda">Tienda online</option>
-                    <option value="ads">Google Ads</option>
-                    <option value="redes">Redes sociales</option>
-                    <option value="seo">SEO / contenidos</option>
-                    <option value="ia">Chatbot IA</option>
-                    <option value="automatizaciones">Automatizaciones</option>
-                    <option value="otro">Otro / combinación</option>
-                  </select>
-                </div>
-                <div>
-                  <span class="block text-xs font-medium text-slate-300 mb-1">
-                    Puntuación general
-                  </span>
-                  <div class="rating-input flex items-center gap-1.5 text-amber-400">
-                    <input id="rating-1" name="rating" type="radio" value="1">
-                    <label for="rating-1" class="p-1" title="1 estrella">
-                      <svg class="star" viewBox="0 0 20 20">
-                        <path d="M10 1.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.7l-4.8 2.8.9-5.4-3.9-3.8 5.4-.8z" />
-                      </svg>
-                    </label>
-                    <input id="rating-2" name="rating" type="radio" value="2">
-                    <label for="rating-2" class="p-1" title="2 estrellas">
-                      <svg class="star" viewBox="0 0 20 20">
-                        <path d="M10 1.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.7l-4.8 2.8.9-5.4-3.9-3.8 5.4-.8z" />
-                      </svg>
-                    </label>
-                    <input id="rating-3" name="rating" type="radio" value="3">
-                    <label for="rating-3" class="p-1" title="3 estrellas">
-                      <svg class="star" viewBox="0 0 20 20">
-                        <path d="M10 1.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.7l-4.8 2.8.9-5.4-3.9-3.8 5.4-.8z" />
-                      </svg>
-                    </label>
-                    <input id="rating-4" name="rating" type="radio" value="4">
-                    <label for="rating-4" class="p-1" title="4 estrellas">
-                      <svg class="star" viewBox="0 0 20 20">
-                        <path d="M10 1.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.7l-4.8 2.8.9-5.4-3.9-3.8 5.4-.8z" />
-                      </svg>
-                    </label>
-                    <input id="rating-5" name="rating" type="radio" value="5">
-                    <label for="rating-5" class="p-1" title="5 estrellas">
-                      <svg class="star" viewBox="0 0 20 20">
-                        <path d="M10 1.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.7l-4.8 2.8.9-5.4-3.9-3.8 5.4-.8z" />
-                      </svg>
-                    </label>
-                  </div>
-                  <p class="mt-1 text-[11px] text-slate-500">
-                    Si no estás seguro, puedes dejarla en blanco y lo conversamos después.
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <label for="review-message" class="block text-xs font-medium text-slate-300 mb-1">
-                  Tu reseña (en tus palabras)
-                </label>
-                <textarea id="review-message" name="message" rows="4" required
-                  class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Ej: qué problema tenías antes, qué se hizo en el proyecto y qué cambió después. También puedes mencionar cosas por mejorar."></textarea>
-              </div>
-
-              <div>
-                <label for="review-contact" class="block text-xs font-medium text-slate-300 mb-1">
-                  Correo o WhatsApp (solo para validar tu reseña, no se mostrará)
-                </label>
-                <input id="review-contact" name="contact" type="text"
-                  class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Ej: +56 9..., o tu correo">
-              </div>
-
-              <div class="flex items-start gap-2 mt-2">
-                <input id="review-consent" name="consent" type="checkbox"
-                  class="mt-0.5 h-3.5 w-3.5 rounded border border-slate-600 bg-slate-900 text-primary focus:ring-primary">
-                <label for="review-consent" class="text-[11px] text-slate-400">
-                  Acepto que mi reseña pueda publicarse en esta página junto al nombre de mi negocio.
-                  Si en algún momento quisiera modificar o eliminar la reseña, puedo escribirles y la bajan.
-                </label>
-              </div>
-
-              <button type="submit"
-                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">
-                Enviar reseña
-              </button>
-              <p class="text-[11px] text-slate-500">
-                Usamos estos datos solo para validar y gestionar reseñas. Nada de spam.
-              </p>
-            </form>
-          </div>
-        </div>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <h2 class="text-2xl font-bold text-slate-50">¿Trabajamos juntos?</h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-300">El formulario de reseñas aún no está disponible. Si quieres contarnos cómo te fue, puedes escribirnos por WhatsApp.</p>
+        <a class="mt-4 inline-block text-white underline" href="#contacto">Ver opciones de contacto</a>
       </div>
     </section>
 
@@ -1070,18 +930,6 @@
     document.getElementById('cta-middle')?.addEventListener('click', () => scrollContact('Agendar llamada desde reseñas'));
     document.getElementById('cta-bottom')?.addEventListener('click', () => scrollContact('Agendar videollamada desde reseñas'));
 
-    // envío básico del formulario de reseña (placeholder)
-    const reviewForm = document.getElementById('review-form');
-    if (reviewForm) {
-      reviewForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const formData = new FormData(reviewForm);
-        const name = formData.get('name') || '';
-        alert(`¡Gracias ${name || ''}! Tu reseña fue enviada. La revisaremos y, si corresponde, la publicaremos en esta página.`);
-        reviewForm.reset();
-        // Aquí podrías hacer fetch hacia tu endpoint real /api/review.
-      });
-    }
   </script>
 </body>
 
