@@ -11,6 +11,9 @@ const limits = {
   sourcePage: 180
 };
 
+// Solo una dirección simple sirve para responder directo. Sin nombre, comas, comillas ni signos < >.
+const replyAddress = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
+
 function readInquiry(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const fields = {};
@@ -36,6 +39,12 @@ function inquiryText(fields) {
   return lines.join('\n');
 }
 
+// Con el nombre en el asunto, Gmail no junta consultas de personas distintas en una sola conversación.
+function inquirySubject(fields) {
+  const name = Array.from(fields.name.replace(/\s+/g, ' ')).slice(0, 60).join('').trim();
+  return `Nueva consulta de ${name} en PaginasFast`;
+}
+
 export default async function handler(request, response) {
   if (request.method !== 'POST') return response.status(405).json({ ok: false });
 
@@ -55,7 +64,9 @@ export default async function handler(request, response) {
     const { data, error } = await resend.emails.send({
       from: 'Formulario Web <onboarding@resend.dev>',
       to: recipientList,
-      subject: 'Nueva consulta en PaginasFast',
+      // Si el correo no calza, la consulta sale igual y solo falta el botón Responder directo.
+      ...(replyAddress.test(fields.email) && { replyTo: fields.email }),
+      subject: inquirySubject(fields),
       text: inquiryText(fields),
     });
     // El servicio puede rechazar el envío sin lanzar una excepción.
