@@ -148,15 +148,15 @@
       let v = valor.trim().toLowerCase();
       // Quitar protocolo y ruta si vienen pegados
       v = v.replace(/^https?:\/\//, '').split('/')[0].split('#')[0].split('?')[0];
-      // Quitar punto final y espacios
-      v = v.replace(/\.$/, '').trim();
-      return v;
+      // Quitar punto final, espacios y el www. de quien pega su dirección completa
+      v = v.replace(/\.$/, '').trim().replace(/^www\.(?=[^.]+\.)/, '');
+      return v.normalize('NFC');
     }
 
     function esDominioConFormatoValido(dominio) {
-      // Validación básica para dominios ASCII (ej: algo.tld).
+      // Validación básica (ej: algo.tld). NIC Chile también acepta la ñ, las tildes y la ü.
       // Sin "(?<!-)", porque los iPhone con iOS anterior a 16.4 no lo entienden y se cae todo el script.
-      const regex = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,}$/;
+      const regex = /^[a-z0-9áéíóúüñ](?:[a-z0-9áéíóúüñ-]{0,61}[a-z0-9áéíóúüñ])?\.[a-z]{2,}$/;
       return regex.test(dominio);
     }
 
@@ -179,7 +179,9 @@
     async function validarDisponibilidad(dominio) {
       // Consultar A, AAAA y NS para aumentar certeza
       const tipos = ['A', 'AAAA', 'NS'];
-      const resultados = await Promise.allSettled(tipos.map(t => consultaDNS(dominio, t)));
+      // El DNS no entiende la ñ. El navegador convierte el nombre y en la respuesta se muestra como lo escribieron.
+      const nombreDNS = new URL('http://' + dominio).hostname;
+      const resultados = await Promise.allSettled(tipos.map(t => consultaDNS(nombreDNS, t)));
 
       // Solo cuentan las respuestas que llegaron. Una consulta caída no dice nada del dominio.
       const answers = resultados.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);

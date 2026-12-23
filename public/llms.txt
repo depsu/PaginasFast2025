@@ -46,7 +46,7 @@ Información clave:
 ## Clientes activos / Aliados de red
 
 - SushiApp (sushiapp.cl) — sushi delivery multi-sucursal
-- Cabañas Santa Regina (www.xn--cabaassantaregina-ixb.cl, dominio con ñ) — turismo Termas de Chillán
+- Cabañas Santa Regina — turismo Termas de Chillán
 - ChileEléctrico (chileelectrico.cl) — servicios eléctricos RM
 - Full Fosas (limpiafosasydestape.cl) — limpieza de fosas
 - Destape Rápido (destaperapido.cl) — destape de alcantarillado
