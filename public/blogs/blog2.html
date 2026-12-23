@@ -146,6 +146,7 @@
             margin-right: 1rem;
         }
     </style>
+    <script defer src="/consulta.js"></script>
 </head>
 
 <body class="bg-gray-50">
@@ -498,7 +499,7 @@
             <h3 class="text-2xl font-bold text-gray-900 mb-2">Asesoría gratuita para tu web</h3>
             <p class="text-gray-600 mb-6">Es gratis. Déjanos tus datos y te guiaremos paso a paso para impulsar tu
                 negocio.</p>
-            <form id="contact-form">
+            <form id="contact-form" method="post" action="/api/send-contact-form">
                 <div class="mb-4">
                     <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
                     <input type="text" id="name-modal" name="name" required
@@ -514,7 +515,8 @@
                     <input type="tel" id="contact-phone-input" name="phone"
                         class="w-full p-3 bg-gray-100 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500">
                 </div>
-                <button type="submit"
+                <p role="status" aria-live="polite">Si el formulario no carga, vuelve a abrir la página.</p>
+                <button type="submit" disabled
                     class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center min-h-[48px]">
                     <span class="btn-text">Enviar Solicitud</span>
                     <div class="loader loader-dark hidden"></div>
@@ -531,7 +533,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            feather.replace();
+            window.feather?.replace();
             const contactModal = document.getElementById('contact-modal');
             const openButtons = document.querySelectorAll('.open-contact-modal');
             const closeBtn = document.getElementById('close-modal-btn');
@@ -552,23 +554,7 @@
             if (closeBtn) closeBtn.addEventListener('click', closeModal);
             contactModal?.addEventListener('click', (e) => { if (e.target === contactModal) closeModal(); });
 
-            form?.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const submitButton = form.querySelector('button[type="submit"]');
-                const buttonText = submitButton.querySelector('.btn-text');
-                const buttonLoader = submitButton.querySelector('.loader');
-                submitButton.disabled = true; buttonText.classList.add('hidden'); buttonLoader.classList.remove('hidden');
-                const name = document.getElementById('name-modal').value;
-                const email = document.getElementById('email-modal').value;
-                const phone = document.getElementById('contact-phone-input').value;
-                try {
-                    const resp = await fetch('/api/send-contact-form', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, phone }) });
-                    if (!resp.ok) throw new Error('Error al enviar');
-                    alert(`¡Gracias ${name}! Hemos recibido tu solicitud y te contactaremos pronto.`);
-                    closeModal(); form.reset();
-                } catch (err) { alert('Lo sentimos, ocurrió un error. Intenta nuevamente.'); }
-                finally { submitButton.disabled = false; buttonText.classList.remove('hidden'); buttonLoader.classList.add('hidden'); }
-            });
+            form?.addEventListener('consulta-enviada', closeModal);
         });
     </script>
 </body>

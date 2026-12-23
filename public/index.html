@@ -199,9 +199,11 @@
             transition: opacity 0.35s ease, transform 0.35s ease;
         }
     </style>
+    <script defer src="/consulta.js"></script>
 </head>
 
 <body class="bg-slate-950 text-slate-50 antialiased">
+  <script defer src="/contacto-visible.js"></script>
 
     <!-- Google Tag Manager (noscript) -->
     <noscript>
@@ -220,7 +222,7 @@
             </a>
 
             <!-- Desktop nav -->
-            <div class="hidden md:flex items-center gap-6 text-sm">
+            <div class="hidden md:flex items-center gap-3 lg:gap-6 text-sm">
                 <a href="/" class="text-slate-300 hover:text-white transition-colors font-semibold">Inicio</a>
 
                 <div class="relative group">
@@ -994,7 +996,7 @@
                         <p class="mt-2 text-sm text-slate-200">Déjanos tus datos y te contactamos por WhatsApp o correo.
                         </p>
 
-                        <form id="contact-form" class="mt-4 space-y-3">
+                        <form id="contact-form" method="post" action="/api/send-contact-form" class="mt-4 space-y-3">
                             <div>
                                 <label for="name" class="block text-xs font-medium text-slate-300 mb-1">Nombre</label>
                                 <input id="name" name="name" type="text" required
@@ -1019,7 +1021,8 @@
                                     class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                                     placeholder="Ej: quiero renovar mi web y correr campañas para conseguir más cotizaciones."></textarea>
                             </div>
-                            <button type="submit"
+                            <p role="status" aria-live="polite">Si el formulario no carga, vuelve a abrir la página.</p>
+                            <button type="submit" disabled
                                 class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">
                                 Enviar consulta
                             </button>
@@ -1047,7 +1050,7 @@
                         <a href="/servicios" class="hover:text-slate-200">Servicios</a>
                         <a href="/portafolio" class="hover:text-slate-200">Portafolio</a>
                         <a href="/ofertas/" class="hover:text-slate-200">Ofertas</a>
-                        <a href="/#planes" class="hover:text-slate-200">Planes</a>
+                        <a href="/servicios/desarrollo-web/#planes" class="hover:text-slate-200">Planes</a>
                         <a href="/resenas/" class="hover:text-slate-200">Reseñas</a>
                         <a href="/sobre-nosotros" class="hover:text-slate-200">Sobre nosotros</a>
                         <a href="/contacto" class="hover:text-slate-200">Contacto</a>
@@ -1150,27 +1153,6 @@
             });
         }
 
-        // --- LÓGICA DEL FORMULARIO DE CONTACTO (BAJA INTENCIÓN) ---
-        const contactForm = document.getElementById('contact-form');
-        if (contactForm) {
-            contactForm.addEventListener('submit', function (e) {
-                e.preventDefault();
-
-                // Aquí puedes agregar tu lógica de envío (fetch) a un endpoint
-                // Por ahora, solo muestra la alerta y resetea.
-
-                const formData = new FormData(contactForm);
-                const name = formData.get('name') || '';
-                alert(`¡Gracias ${name}! Hemos recibido tu consulta. Te contactaremos pronto.`);
-
-                contactForm.reset();
-
-                // Opcional: empujar a dataLayer si usas GTM
-                // if (window.dataLayer) {
-                //   window.dataLayer.push({'event': 'formulario_contacto_enviado'});
-                // }
-            });
-        }
 
         // --- ROTACIÓN DE TECNOLOGÍAS EN EL HERO ---
         const techGrid = document.getElementById('tech-grid');

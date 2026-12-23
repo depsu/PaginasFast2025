@@ -141,6 +141,11 @@
       padding: .35rem .75rem;
     }
 
+    #contacto-form { min-width: 0; }
+    .input-base { min-width: 0; max-width: 100%; }
+  </style>
+
+  <style type="text/tailwindcss">
     .input-base {
       @apply w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-50 placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500;
     }
@@ -149,9 +154,11 @@
       @apply block text-xs font-medium text-slate-300 mb-1.5;
     }
   </style>
+    <script defer src="/consulta.js"></script>
 </head>
 
 <body class="bg-slate-950 text-slate-50 antialiased">
+  <script defer src="/contacto-visible.js"></script>
 
   <!-- Google Tag Manager (noscript) -->
   <noscript>
@@ -286,7 +293,7 @@
               </span>
             </div>
 
-            <form id="contact-form" class="space-y-4">
+            <form id="contact-form" method="post" action="/api/send-contact-form" class="space-y-4">
               <!-- Nombre -->
               <div>
                 <label for="name" class="label-base">Nombre y apellido</label>
@@ -353,7 +360,8 @@
               </div>
 
               <!-- Botón -->
-              <button type="submit"
+              <p role="status" aria-live="polite">Si el formulario no carga, vuelve a abrir la página.</p>
+              <button type="submit" disabled
                 class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm sm:text-base font-semibold text-white shadow-soft hover:bg-primary-dark disabled:opacity-70 disabled:cursor-not-allowed min-h-[44px]">
                 <span class="btn-text">Enviar mi consulta</span>
                 <span class="btn-loader hidden">
@@ -365,7 +373,7 @@
               </button>
 
               <p class="text-[11px] text-slate-500 text-center">
-                También puedes escribirnos directo por WhatsApp usando el botón verde de la esquina inferior izquierda.
+                También puedes escribirnos por WhatsApp con el botón verde.
               </p>
             </form>
           </div>
@@ -550,60 +558,6 @@
       });
     }
 
-    // Envío del formulario
-    const contactForm = document.getElementById('contact-form');
-    if (contactForm) {
-      contactForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const submitBtn = contactForm.querySelector('button[type="submit"]');
-        const btnText = submitBtn.querySelector('.btn-text');
-        const btnLoader = submitBtn.querySelector('.btn-loader');
-
-        const name = document.getElementById('name').value.trim();
-        const email = document.getElementById('email').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const projectType = document.getElementById('project-type').value;
-        const budget = document.getElementById('budget').value;
-        const message = document.getElementById('message').value.trim();
-
-        submitBtn.disabled = true;
-        if (btnText) btnText.classList.add('hidden');
-        if (btnLoader) btnLoader.classList.remove('hidden');
-
-        try {
-          const res = await fetch('/api/send-contact-form', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name,
-              email,
-              phone,
-              projectType,
-              budget,
-              message,
-              sourcePage: 'contacto'
-            })
-          });
-
-          if (!res.ok) {
-            throw new Error('Error al enviar el formulario');
-          }
-
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ event: 'formulario_enviado_ok', origen: 'contacto' });
-
-          alert(`¡Gracias ${name || ''}! Hemos recibido tu consulta. Te contactaremos pronto para coordinar la llamada.`);
-          contactForm.reset();
-        } catch (err) {
-          console.error(err);
-          alert('Ocurrió un problema al enviar tu consulta. Por favor intenta nuevamente o escríbenos por WhatsApp.');
-        } finally {
-          submitBtn.disabled = false;
-          if (btnText) btnText.classList.remove('hidden');
-          if (btnLoader) btnLoader.classList.add('hidden');
-        }
-      });
-    }
   </script>
 </body>
 

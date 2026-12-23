@@ -277,7 +277,7 @@
             </a>
             <a href="#newsletter"
               class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-600 px-5 py-2.5 text-sm sm:text-base font-semibold text-slate-200 hover:border-slate-300 hover:text-white">
-              Recibir tips por correo
+              Sobre el boletín
             </a>
           </div>
         </div>
@@ -665,74 +665,10 @@
 
     <!-- NEWSLETTER / SUGERIR TEMA -->
     <section id="newsletter" class="border-t border-slate-800/80 bg-slate-950">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div class="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-50">
-              ¿Quieres recibir estos contenidos ordenados y explicados según tu caso?
-            </h2>
-            <p class="mt-3 text-sm sm:text-base text-slate-300 max-w-xl">
-              Puedes dejar tu correo y te enviaremos solo correos útiles:
-              guías, ejemplos reales y mejoras que podrías aplicar en tu negocio.
-              Nada de spam diario ni mails vacíos.
-            </p>
-            <ul class="mt-4 space-y-2 text-sm text-slate-300">
-              <li>• Máximo 1–2 correos al mes.</li>
-              <li>• Enfocados en pymes y profesionales en Chile.</li>
-              <li>• Puedes darte de baja con un clic.</li>
-            </ul>
-          </div>
-
-          <!-- Form newsletter -->
-          <div class="rounded-3xl border border-slate-800 bg-slate-950/95 p-5 sm:p-6 shadow-soft">
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Recibir tips por correo
-            </p>
-            <form id="newsletter-form" class="mt-3 space-y-3">
-              <div>
-                <label for="newsletter-email" class="block text-xs font-medium text-slate-300 mb-1">
-                  Correo
-                </label>
-                <input id="newsletter-email" name="email" type="email" required
-                  class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Ej: nombre@tucorreo.cl">
-              </div>
-              <div>
-                <label for="newsletter-business" class="block text-xs font-medium text-slate-300 mb-1">
-                  Tipo de negocio (opcional)
-                </label>
-                <input id="newsletter-business" name="business" type="text"
-                  class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                  placeholder="Ej: cabañas, estudio jurídico, tienda online, colegio…">
-              </div>
-              <div>
-                <label for="newsletter-topic" class="block text-xs font-medium text-slate-300 mb-1">
-                  Tema que más te interesa
-                </label>
-                <select id="newsletter-topic" name="topic"
-                  class="block w-full rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm text-slate-50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
-                  <option value="">Seleccionar…</option>
-                  <option value="web">Sitios web</option>
-                  <option value="tienda">Tiendas online</option>
-                  <option value="ads">Google Ads</option>
-                  <option value="redes">Redes sociales</option>
-                  <option value="seo">SEO / contenidos</option>
-                  <option value="ia">IA / chatbots</option>
-                  <option value="automatizacion">Automatizaciones</option>
-                  <option value="otro">Otro</option>
-                </select>
-              </div>
-              <button type="submit"
-                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">
-                Quiero recibir correos útiles
-              </button>
-              <p class="text-[11px] text-slate-500">
-                Usaremos tu correo solo para enviarte contenido de PaginasFast. Nada de listas compradas ni reenvíos
-                raros.
-              </p>
-            </form>
-          </div>
-        </div>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <h2 class="text-2xl font-bold text-slate-50">Boletín por correo</h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-300">La suscripción aún no está disponible. Puedes leer las guías en el blog.</p>
+        <a class="mt-4 inline-block text-white underline" href="#lista-articulos">Ver artículos</a>
       </div>
     </section>
 
@@ -879,18 +815,6 @@
       searchInput.addEventListener('input', aplicarFiltros);
     }
 
-    // Newsletter (placeholder)
-    const newsletterForm = document.getElementById('newsletter-form');
-    if (newsletterForm) {
-      newsletterForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const data = new FormData(newsletterForm);
-        const email = data.get('email') || '';
-        alert('¡Gracias! Te consideraremos para futuros envíos de contenido a: ' + email);
-        newsletterForm.reset();
-        // Aquí podrías hacer un fetch a /api/newsletter en tu backend.
-      });
-    }
   </script>
 
 </body>

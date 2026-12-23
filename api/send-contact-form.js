@@ -1,40 +1,69 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-const ownerEmailsString = process.env.OWNER_EMAILS; // Usamos la misma lista de correos
+const limits = {
+  name: 120,
+  email: 254,
+  phone: 50,
+  service: 180,
+  projectType: 180,
+  budget: 180,
+  message: 4000,
+  sourcePage: 180
+};
+
+function readInquiry(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const fields = {};
+  for (const [key, limit] of Object.entries(limits)) {
+    const value = Object.hasOwn(body, key) ? body[key] : '';
+    if (typeof value !== 'string' || value.length > limit) return null;
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) return null;
+    if (key !== 'message' && /[\r\n\u2028\u2029]/.test(value)) return null;
+    fields[key] = value.trim().replace(/\r\n?/g, '\n');
+  }
+  if (!fields.name || !/^[^\s@]+@[^\s@]+$/.test(fields.email)) return null;
+  return fields;
+}
+
+function inquiryText(fields) {
+  const lines = [`Nombre: ${fields.name}`, `Correo: ${fields.email}`];
+  if (fields.phone) lines.push(`Teléfono: ${fields.phone}`);
+  if (fields.service) lines.push(`Servicio: ${fields.service}`);
+  if (fields.projectType) lines.push(`Proyecto: ${fields.projectType}`);
+  if (fields.budget) lines.push(`Presupuesto: ${fields.budget}`);
+  if (fields.sourcePage) lines.push(`Página: ${fields.sourcePage}`);
+  if (fields.message) lines.push('', 'Consulta', fields.message);
+  return lines.join('\n');
+}
 
 export default async function handler(request, response) {
-  if (request.method !== 'POST') {
-    return response.status(405).json({ message: 'Method Not Allowed' });
+  if (request.method !== 'POST') return response.status(405).json({ ok: false });
+
+  const contentType = request.headers?.['content-type']?.split(';')[0]?.trim().toLowerCase();
+  if (contentType !== 'application/json') return response.status(415).json({ ok: false });
+
+  const fields = readInquiry(request.body);
+  if (!fields) return response.status(400).json({ ok: false });
+
+  const recipientList = (process.env.OWNER_EMAILS || '').split(',').map(item => item.trim()).filter(Boolean);
+  if (!process.env.RESEND_API_KEY?.trim() || !recipientList.length) {
+    return response.status(503).json({ ok: false });
   }
 
   try {
-    const { name, email, phone } = request.body;
-
-    if (!name || !email) {
-      return response.status(400).json({ message: 'El nombre y el email son requeridos.' });
-    }
-
-    const recipientList = ownerEmailsString.split(',').map(e => e.trim());
-    const phoneInfo = phone ? `<p><strong>Teléfono:</strong> ${phone}</p>` : '<p><strong>Teléfono:</strong> No proporcionado</p>';
-
-    await resend.emails.send({
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { data, error } = await resend.emails.send({
       from: 'Formulario Web <onboarding@resend.dev>',
       to: recipientList,
-      subject: `Nuevo Mensaje del Formulario de ${name}`,
-      html: `
-        <h2>Nuevo Lead desde el Formulario de Contacto</h2>
-        <p><strong>Nombre:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        ${phoneInfo}
-        <p>Por favor, ponte en contacto a la brevedad.</p>
-      `,
+      subject: 'Nueva consulta en PaginasFast',
+      text: inquiryText(fields),
     });
-
-    return response.status(200).json({ message: 'Correo enviado exitosamente.' });
-
-  } catch (error) {
-    console.error("Error al enviar correo del formulario:", error);
-    return response.status(500).json({ message: 'Error en el servidor.' });
+    // El servicio puede rechazar el envío sin lanzar una excepción.
+    if (error || typeof data?.id !== 'string' || !data.id.trim()) {
+      return response.status(502).json({ ok: false });
+    }
+    return response.status(200).json({ ok: true, message: 'Consulta enviada.' });
+  } catch {
+    return response.status(502).json({ ok: false });
   }
 }
