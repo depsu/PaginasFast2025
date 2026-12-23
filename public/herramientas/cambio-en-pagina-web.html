@@ -260,6 +260,15 @@
       cursor: pointer;
     }
 
+    /* Panel del mensaje largo, con aire arriba al llegar a él y antes del paso 3 */
+    #mensaje-largo {
+      scroll-margin-top: 12px;
+    }
+
+    #abrir-whatsapp {
+      margin-bottom: 16px;
+    }
+
     /* Aviso cuando todavía no hay ningún cambio escrito */
     .aviso-sin-cambios {
       margin-bottom: 8px;
@@ -620,6 +629,7 @@
       var copyStatus = document.getElementById('estado-copia');
       var cambios = [];
       var openType = ''; // recuadro que está abierto (texto, foto u otro)
+      var settledAt = -Infinity; // cuándo apareció lo último nuevo en la pantalla
 
       var WHATSAPP_URL = 'https://wa.me/56930153632?text=';
       var MAX_LETTERS = 1800; // un mensaje más largo puede no abrir en WhatsApp
@@ -687,6 +697,7 @@
             if (tipo === 'texto') guardarCambioTexto(clon);
             else if (tipo === 'foto') guardarCambioFoto(clon);
             else if (tipo === 'otro') guardarCambioOtro(clon);
+            settledAt = performance.now();
           });
         }
       }
@@ -838,6 +849,7 @@
         noChangesNotice.textContent = 'Falta escribir al menos un cambio. Toque uno de estos botones y cuénteme qué quiere cambiar.';
         botones[0].focus({ preventScroll: true });
         document.getElementById('seccion-acciones').scrollIntoView();
+        settledAt = performance.now();
       }
 
       function getValue(id) {
@@ -942,7 +954,15 @@
         showLongMessage(text);
         longPanel.focus({ preventScroll: true });
         longPanel.scrollIntoView();
+        settledAt = performance.now();
       });
+
+      // Con dos toques seguidos, el segundo cae sobre algo que la persona todavía no lee. No cuenta
+      document.addEventListener('click', function(event) {
+        if (performance.now() - settledAt >= 500) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }, true);
 
       // Lo escrito se guarda en esta pestaña, por si vuelve atrás desde WhatsApp
       function saveState() {
