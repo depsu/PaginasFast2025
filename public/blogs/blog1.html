@@ -371,7 +371,7 @@
                     <input type="tel" id="contact-phone-input" name="phone"
                         class="w-full p-3 bg-gray-100 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-gray-900 placeholder-gray-500">
                 </div>
-                <p role="status" aria-live="polite" style="color:#374151">Si el botón no se activa, <a href="https://wa.me/56930153632" target="_blank" rel="noopener" style="display:inline-block;padding:10px 0;text-decoration:underline">escríbenos por WhatsApp</a>.</p>
+                <p role="status" aria-live="polite" style="color:#374151">Si el botón no se activa, <a href="https://wa.me/56930153632" target="_blank" rel="noopener" style="display:inline-block;padding:12px 0;line-height:24px;text-decoration:underline">escríbenos por WhatsApp</a>.</p>
                 <button type="submit" disabled
                     class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center min-h-[48px]">
                     <span class="btn-text">Enviar Solicitud</span>
@@ -410,7 +410,8 @@
 
             openBtns.forEach(btn => btn.addEventListener('click', (e) => { e.preventDefault(); openModal(); }));
             if (closeBtn) closeBtn.addEventListener('click', closeModal);
-            contactModal?.addEventListener('click', (e) => { if (e.target === contactModal) closeModal(); });
+            // Mientras la consulta se envía, un toque en el fondo no cierra. La X y Escape sí.
+            contactModal?.addEventListener('click', (e) => { if (e.target === contactModal && !contactModal.querySelector('form[aria-busy="true"]')) closeModal(); });
 
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && contactModal && !contactModal.classList.contains('hidden')) closeModal(); });
         });

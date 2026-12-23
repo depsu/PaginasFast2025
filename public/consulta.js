@@ -14,7 +14,7 @@
   }
 
   // Van en línea porque los blogs usan una hoja ya compilada. Se leen igual sobre fondo oscuro y sobre blanco.
-  const box = 'margin:12px 0;padding:12px 16px;border-radius:12px;font-weight:600;line-height:1.5;';
+  const box = 'box-sizing:border-box;margin:12px 0;padding:12px 16px;border-radius:12px;font-weight:600;line-height:1.5;';
   const tones = {
     neutral: box + 'background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8',
     success: box + 'background:#dcfce7;color:#14532d;border:1px solid #16a34a',
@@ -24,12 +24,13 @@
   status.tabIndex = -1;
 
   // Salida de respaldo si el envío falla. Se abre solo si la persona la toca.
+  // El margen de desplazamiento la deja lejos del borde, donde la tapan la barra de Safari o el botón flotante.
   const whatsapp = document.createElement('a');
   whatsapp.target = '_blank';
   whatsapp.rel = 'noopener';
   whatsapp.textContent = 'Enviar mi consulta por WhatsApp';
   whatsapp.style.cssText = 'display:block;box-sizing:border-box;min-height:48px;margin:12px 0;padding:12px 16px;' +
-    'border-radius:12px;background:#15803d;color:#fff;font-weight:600;line-height:24px;text-align:center;text-decoration:none';
+    'border-radius:12px;background:#15803d;color:#fff;font-weight:600;line-height:24px;text-align:center;text-decoration:none;scroll-margin-bottom:96px';
 
   function readFields() {
     const fields = {};
@@ -85,7 +86,10 @@
   }
 
   form.addEventListener('input', () => {
-    if (status.textContent === thanks) report('');
+    if (status.textContent === thanks) {
+      report('');
+      whatsapp.remove();
+    }
     if (whatsapp.isConnected) updateWhatsapp();
   });
   // El autocompletado del navegador no siempre avisa sus cambios, por eso también se arma al tocarlo.
@@ -105,8 +109,11 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     setBusy(true);
-    whatsapp.remove();
+    // Lo que había se esconde sin soltar su espacio. Si el botón se corriera, un segundo toque caería en otra cosa.
+    const height = status.offsetHeight;
+    whatsapp.style.visibility = 'hidden';
     report('Enviando tu consulta…');
+    status.style.minHeight = height + 'px';
     let accepted = false;
     try {
       const response = await fetch('/api/send-contact-form', {
@@ -128,6 +135,7 @@
       // El correo pudo haber salido igual, por eso el texto no asegura que falló.
       report('No pudimos confirmar el envío. Tus datos siguen aquí.', 'failure');
       updateWhatsapp();
+      whatsapp.style.visibility = 'visible';
       status.after(whatsapp);
       whatsapp.scrollIntoView({ block: 'nearest' });
       return;
@@ -136,6 +144,7 @@
     markContact();
     if (readPayload() !== body) {
       // La persona sigue escribiendo, así que no le movemos el foco.
+      whatsapp.remove();
       report('Enviamos tu consulta. Los cambios que hiciste después siguen aquí sin enviar.', 'success');
       return;
     }
