@@ -14,15 +14,19 @@ const limits = {
 // Solo una dirección simple sirve para responder directo. Sin nombre, comas, comillas ni signos < >.
 const replyAddress = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
 
+// Un texto pegado desde Word o un PDF puede traer signos que no se ven. Se limpian y la consulta sale igual.
+function cleanText(value, multiline) {
+  const text = value.replace(/\r\n?|[\u000b\u000c\u2028\u2029]/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f\u007f]/g, ' ');
+  return (multiline ? text : text.replace(/\s+/g, ' ')).trim();
+}
+
 function readInquiry(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const fields = {};
   for (const [key, limit] of Object.entries(limits)) {
     const value = Object.hasOwn(body, key) ? body[key] : '';
     if (typeof value !== 'string' || value.length > limit) return null;
-    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) return null;
-    if (key !== 'message' && /[\r\n\u2028\u2029]/.test(value)) return null;
-    fields[key] = value.trim().replace(/\r\n?/g, '\n');
+    fields[key] = cleanText(value, key === 'message');
   }
   if (!fields.name || !/^[^\s@]+@[^\s@]+$/.test(fields.email)) return null;
   return fields;
@@ -41,7 +45,7 @@ function inquiryText(fields) {
 
 // Con el nombre en el asunto, Gmail no junta consultas de personas distintas en una sola conversación.
 function inquirySubject(fields) {
-  const name = Array.from(fields.name.replace(/\s+/g, ' ')).slice(0, 60).join('').trim();
+  const name = Array.from(fields.name).slice(0, 60).join('').trim();
   return `Nueva consulta de ${name} en PaginasFast`;
 }
 
